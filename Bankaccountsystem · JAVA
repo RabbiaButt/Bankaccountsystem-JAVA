@@ -1,0 +1,180 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Bank Account Class
+class BankAccount {
+    private int accountNumber;
+    private String holderName;
+    private double balance;
+    private ArrayList<String> transactions;
+
+    public BankAccount(int accNo, String name, double initialDeposit) {
+        this.accountNumber = accNo;
+        this.holderName = name;
+        this.balance = initialDeposit;
+        this.transactions = new ArrayList<>();
+        transactions.add("Account opened with Rs. " + initialDeposit);
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Invalid amount!");
+            return;
+        }
+        balance += amount;
+        transactions.add("Deposited: Rs. " + amount + " | Balance: Rs. " + balance);
+        System.out.println("Rs. " + amount + " deposited successfully!");
+    }
+
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            System.out.println("Invalid amount!");
+            return;
+        }
+        if (amount > balance) {
+            System.out.println("Insufficient balance!");
+            return;
+        }
+        balance -= amount;
+        transactions.add("Withdrawn: Rs. " + amount + " | Balance: Rs. " + balance);
+        System.out.println("Rs. " + amount + " withdrawn successfully!");
+    }
+
+    public void displayInfo() {
+        System.out.println("\n--- Account Info ---");
+        System.out.println("Account No : " + accountNumber);
+        System.out.println("Holder     : " + holderName);
+        System.out.println("Balance    : Rs. " + balance);
+    }
+
+    public void displayTransactions() {
+        System.out.println("\n--- Transaction History ---");
+        for (String t : transactions) {
+            System.out.println("  > " + t);
+        }
+    }
+
+    public int getAccountNumber() { return accountNumber; }
+    public double getBalance() { return balance; }
+    public String getHolderName() { return holderName; }
+}
+
+// Bank System
+class Bank {
+    private ArrayList<BankAccount> accounts = new ArrayList<>();
+    private int nextAccNo = 1001;
+
+    public void createAccount(String name, double deposit) {
+        BankAccount acc = new BankAccount(nextAccNo++, name, deposit);
+        accounts.add(acc);
+        System.out.println("Account created! Account No: " + acc.getAccountNumber());
+    }
+
+    public BankAccount findAccount(int accNo) {
+        for (BankAccount acc : accounts) {
+            if (acc.getAccountNumber() == accNo) return acc;
+        }
+        return null;
+    }
+
+    public void displayAllAccounts() {
+        if (accounts.isEmpty()) {
+            System.out.println("No accounts found.");
+            return;
+        }
+        System.out.println("\n--- All Accounts ---");
+        for (BankAccount acc : accounts) {
+            System.out.println("Acc No: " + acc.getAccountNumber()
+                + " | Name: " + acc.getHolderName()
+                + " | Balance: Rs. " + acc.getBalance());
+        }
+    }
+}
+
+// Main Class
+public class BankAccountSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Bank bank = new Bank();
+
+        System.out.println("=====================================");
+        System.out.println("       Bank Account System");
+        System.out.println("       Developed by: Rabbia Butt");
+        System.out.println("=====================================");
+
+        int choice;
+        do {
+            System.out.println("\n1. Create New Account");
+            System.out.println("2. Deposit Money");
+            System.out.println("3. Withdraw Money");
+            System.out.println("4. Check Balance");
+            System.out.println("5. Transaction History");
+            System.out.println("6. View All Accounts");
+            System.out.println("0. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    sc.nextLine();
+                    System.out.print("Enter name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter initial deposit: Rs. ");
+                    double deposit = sc.nextDouble();
+                    bank.createAccount(name, deposit);
+                    break;
+
+                case 2:
+                    System.out.print("Enter account number: ");
+                    int accNo = sc.nextInt();
+                    BankAccount acc = bank.findAccount(accNo);
+                    if (acc != null) {
+                        System.out.print("Enter amount to deposit: Rs. ");
+                        double amount = sc.nextDouble();
+                        acc.deposit(amount);
+                    } else System.out.println("Account not found!");
+                    break;
+
+                case 3:
+                    System.out.print("Enter account number: ");
+                    int wAccNo = sc.nextInt();
+                    BankAccount wAcc = bank.findAccount(wAccNo);
+                    if (wAcc != null) {
+                        System.out.print("Enter amount to withdraw: Rs. ");
+                        double wAmount = sc.nextDouble();
+                        wAcc.withdraw(wAmount);
+                    } else System.out.println("Account not found!");
+                    break;
+
+                case 4:
+                    System.out.print("Enter account number: ");
+                    int bAccNo = sc.nextInt();
+                    BankAccount bAcc = bank.findAccount(bAccNo);
+                    if (bAcc != null) bAcc.displayInfo();
+                    else System.out.println("Account not found!");
+                    break;
+
+                case 5:
+                    System.out.print("Enter account number: ");
+                    int tAccNo = sc.nextInt();
+                    BankAccount tAcc = bank.findAccount(tAccNo);
+                    if (tAcc != null) tAcc.displayTransactions();
+                    else System.out.println("Account not found!");
+                    break;
+
+                case 6:
+                    bank.displayAllAccounts();
+                    break;
+
+                case 0:
+                    System.out.println("Thank you for using our bank!");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        } while (choice != 0);
+
+        sc.close();
+    }
+}
